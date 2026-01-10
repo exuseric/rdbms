@@ -8,6 +8,7 @@ app.use(express.json());
 app.use(express.static("src/public"));
 
 app.get("/api", (req, res) => {
+  const data = db.query(`SELECT * FROM tasks`);
   res.send("Hello World!");
 });
 

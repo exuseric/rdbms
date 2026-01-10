@@ -1,14 +1,18 @@
+import Parser from "./lib/utils/sql-parser/index.js";
+
 export default class Database {
   #tables;
-  constructor() {
-    /**
-     * @type {Map<string, Table>}
-     */
-    this.#tables = new Map();
+  #parser;
+  constructor(tables = new Map(), parser = new Parser()) {
+    this.#tables = tables;
+    this.#parser = parser;
   }
 
   // The main query interface for the database
-  query() {}
+  query(sql) {
+    const parsed = this.#parser.parse(sql);
+    console.log(parsed);
+  }
   // Creates a new table in the database.
   create() {}
   // Inserts a new row into a table.
