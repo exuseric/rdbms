@@ -1,7 +1,6 @@
-import Parser from "./lib/utils/sql-parser/index.js";
+import Parser from "./lib/utils/sql-parser/parser.controller.js";
 import Table from "./lib/table.definition.js";
-import Executor from "./lib/utils/query-executor/index.js";
-import db from "./db.js";
+import Executor from "./lib/utils/query-executor/executor.controller.js";
 
 export default class Database {
   #tables;
@@ -77,6 +76,7 @@ export default class Database {
    * ```
    */
   insert({ name, columns, values }) {
+    // TODO: Fix adding rows with duplicate ids
     console.log(`Inserting into table '${name}'`);
 
     const table = this.#tables.get(name);
@@ -88,13 +88,55 @@ export default class Database {
     // Use the public getter method to access rows
     console.log(`Current rows in table '${name}':`, table.getRows());
 
-    return table.insert(columns, values);
+    return table.insert({ columns, values });
   }
 
   // Selects rows from a table.
-  select() {}
+  select({ name, columns, where }) {
+    console.log(`Selecting from table '${name}'`);
+
+    const table = this.#tables.get(name);
+
+    if (!table) {
+      throw new Error(`Table '${name}' not found.`);
+    }
+
+    const results = table.select({ columns, where });
+    console.log(where);
+    console.log(`Selected ${results.length} row(s) from '${name}'`);
+    console.log(results);
+
+    return results;
+  }
   // Updates rows in a table.
-  update() {}
-  // Deletes rows from a table.
-  delete() {}
+  update({ name, updates, where }) {
+    console.log(`Updating table '${name}'`);
+
+    const table = this.#tables.get(name);
+
+    if (!table) {
+      throw new Error(`Table '${name}' not found.`);
+    }
+
+    const result = table.update({ updates, where });
+    console.log(result.message);
+
+    return result;
+  }
+
+  // Deletes rows from a table
+  delete({ name, where }) {
+    console.log(`Deleting from table '${name}'`);
+
+    const table = this.#tables.get(name);
+
+    if (!table) {
+      throw new Error(`Table '${name}' not found.`);
+    }
+
+    const result = table.delete({ where });
+    console.log(result.message);
+
+    return result;
+  }
 }
