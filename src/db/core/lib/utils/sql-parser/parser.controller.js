@@ -226,16 +226,40 @@ export default class Parser {
   }
 
   #parseWhere() {
-    const left = this.#parseCondition();
+    return this.#parseOr();
+  }
 
-    if (this.#tryConsume("KEYWORD", "AND")) {
-      return { type: "AND", left, right: this.#parseWhere() };
-    }
-    if (this.#tryConsume("KEYWORD", "OR")) {
-      return { type: "OR", left, right: this.#parseWhere() };
+  #parseOr() {
+    let left = this.#parseAnd();
+
+    while (this.#match("KEYWORD", "OR")) {
+      this.#consume("KEYWORD", "OR");
+      const right = this.#parseAnd();
+      left = { type: "OR", left, right };
     }
 
     return left;
+  }
+
+  #parseAnd() {
+    let left = this.#parsePrimary();
+
+    while (this.#match("KEYWORD", "AND")) {
+      this.#consume("KEYWORD", "AND");
+      const right = this.#parsePrimary();
+      left = { type: "AND", left, right };
+    }
+
+    return left;
+  }
+
+  #parsePrimary() {
+    if (this.#tryConsume("PUNCTUATION", "(")) {
+      const expr = this.#parseOr();
+      this.#consume("PUNCTUATION", ")");
+      return expr;
+    }
+    return this.#parseCondition();
   }
 
   #parseCondition() {

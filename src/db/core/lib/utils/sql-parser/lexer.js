@@ -108,6 +108,7 @@ export default class Lexer {
       throw new Error(`Unrecognized character: ${char}`);
     }
 
+    console.log("Tokens: ", tokens);
     return tokens;
   }
 }

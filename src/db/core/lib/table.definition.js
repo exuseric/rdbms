@@ -124,6 +124,15 @@ export default class Table {
   #evaluateCondition(row, condition) {
     if (!condition) return true;
 
+    // Handle logical operators for complex WHERE clauses
+    if (condition.type === "AND") {
+      return this.#evaluateCondition(row, condition.left) && this.#evaluateCondition(row, condition.right);
+    }
+
+    if (condition.type === "OR") {
+      return this.#evaluateCondition(row, condition.left) || this.#evaluateCondition(row, condition.right);
+    }
+
     const { column, operator, value } = condition;
     const rowValue = row[column];
 
