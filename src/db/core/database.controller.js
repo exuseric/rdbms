@@ -92,22 +92,137 @@ export default class Database {
   }
 
   // Selects rows from a table.
-  select({ name, columns, where }) {
+  select({ name, columns, joins, where }) {
     console.log(`Selecting from table '${name}'`);
 
-    const table = this.#tables.get(name);
-
-    if (!table) {
+    const mainTable = this.#tables.get(name);
+    if (!mainTable) {
       throw new Error(`Table '${name}' not found.`);
     }
 
-    const results = table.select({ columns, where });
-    console.log(where);
-    console.log(`Selected ${results.length} row(s) from '${name}'`);
-    console.log(results);
+    // If no joins, use the simpler table.select method.
+    if (!joins || joins.length === 0) {
+      const results = mainTable.select({ columns, where });
+      console.log(`Selected ${results.length} row(s) from '${name}'`);
+      return results;
+    }
 
-    return results;
+    // --- JOIN LOGIC ---
+
+    // Start with rows from the main table, with prefixed columns
+    let workingRows = mainTable.getRows().map((row) => {
+      const prefixedRow = {};
+      for (const colName in row) {
+        prefixedRow[`${name}.${colName}`] = row[colName];
+      }
+      return prefixedRow;
+    });
+
+    // Process joins sequentially
+    for (const join of joins) {
+      const joinTable = this.#tables.get(join.table);
+      if (!joinTable) {
+        throw new Error(`Join table '${join.table}' not found.`);
+      }
+
+      const nextWorkingRows = [];
+      const joinTableRows = joinTable.getRows();
+
+      const rightOnCol = join.on.right.split(".")[1];
+
+      for (const leftRow of workingRows) {
+        for (const rightRow of joinTableRows) {
+          const leftValue = leftRow[join.on.left];
+          const rightValue = rightRow[rightOnCol];
+
+          if (leftValue === rightValue) {
+            const newRow = { ...leftRow };
+            for (const colName in rightRow) {
+              newRow[`${join.table}.${colName}`] = rightRow[colName];
+            }
+            nextWorkingRows.push(newRow);
+          }
+        }
+      }
+      workingRows = nextWorkingRows;
+    }
+
+    let filteredRows = workingRows;
+    if (where) {
+      filteredRows = workingRows.filter((row) => this.#evaluateCondition(row, where));
+    }
+
+    // Final column selection
+    const isSelectAll = !columns || columns.length === 0 || columns[0].name === "*";
+    if (isSelectAll) {
+      return filteredRows;
+    }
+
+    const result = filteredRows.map((row) => {
+      const selectedRow = {};
+      columns.forEach((col) => {
+        const columnName = col.name;
+        if (row.hasOwnProperty(columnName)) {
+          selectedRow[columnName] = row[columnName];
+        } else {
+          const matchingKeys = Object.keys(row).filter((key) => key.endsWith(`.${columnName}`));
+          if (matchingKeys.length === 1) {
+            selectedRow[columnName] = row[matchingKeys[0]];
+          } else if (matchingKeys.length > 1) {
+            throw new Error(`Column '${columnName}' is ambiguous.`);
+          }
+        }
+      });
+      return selectedRow;
+    });
+
+    console.log(`Selected ${result.length} row(s) after join.`);
+    return result;
   }
+
+  #evaluateCondition(row, condition) {
+    if (!condition) return true;
+
+    if (condition.type === "AND") {
+      return this.#evaluateCondition(row, condition.left) && this.#evaluateCondition(row, condition.right);
+    }
+
+    if (condition.type === "OR") {
+      return this.#evaluateCondition(row, condition.left) || this.#evaluateCondition(row, condition.right);
+    }
+
+    const { column, operator, value } = condition;
+    const rowValue = row[column];
+
+    switch (operator) {
+      case "=":
+      case "==":
+        return rowValue == value;
+      case "!=":
+      case "<>":
+        return rowValue != value;
+      case ">":
+        return rowValue > value;
+      case ">=":
+        return rowValue >= value;
+      case "<":
+        return rowValue < value;
+      case "<=":
+        return rowValue <= value;
+      case "LIKE":
+        const pattern = value.replace(/%/g, ".*");
+        return new RegExp(pattern, "i").test(String(rowValue));
+      case "IN":
+        return Array.isArray(value) && value.includes(rowValue);
+      case "IS NULL":
+        return rowValue === null || rowValue === undefined;
+      case "IS NOT NULL":
+        return rowValue !== null && rowValue !== undefined;
+      default:
+        return false;
+    }
+  }
+
   // Updates rows in a table.
   update({ name, updates, where }) {
     console.log(`Updating table '${name}'`);

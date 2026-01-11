@@ -40,6 +40,7 @@ export default class Executor {
         return this.#db.select({
           name: ast.table,
           columns: ast.columns,
+          joins: ast.joins || [],
           where: ast.where || null,
         });
 
