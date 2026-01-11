@@ -3,9 +3,42 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Document</title>
-        <script src="./lib/app.js"></script>
+        <title>DB Portal</title>
         <link rel="stylesheet" href="./lib/app.css" />
+        <script src="./lib/app.js" type="module"></script>
     </head>
-    <body></body>
+    <body>
+        <main id="container">
+            <form id="addTaskForm">
+                <div class="form-group">
+                    <label for="createTask"> Create a Task </label>
+                    <input type="text" id="createTask" name="createTask" placeholder="Task Name" required />
+                </div>
+                <div class="form-group">
+                    <label for="chooseCategory">Category</label>
+                    <select name="chooseCategory" id="chooseCategory"></select>
+                </div>
+
+                <div class="form-action">
+                    <button type="submit">Create Task</button>
+                </div>
+            </form>
+            <div class="tasks-container" id="tasksContainer">
+                <div class="empty-state" id="emptyState" data-visible="true">
+                    <p>No tasks yet. Create your first task!</p>
+                </div>
+                <template id="taskTemplate">
+                    <form class="task-form">
+                        <div>
+                            <input type="checkbox" class="task-check" />
+                            <label class="task-label"></label>
+                            <p class="task-desc"></p>
+                        </div>
+                        <button type="submit">Delete</button>
+                    </form>
+                </template>
+                <ul class="tasks-list" id="tasksList"></ul>
+            </div>
+        </main>
+    </body>
 </html>
