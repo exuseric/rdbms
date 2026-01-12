@@ -6,7 +6,6 @@ import {
   toggleTaskDone,
   deleteCompletedTasks,
   getTaskStatistics,
-  getIncompleteTasks,
 } from "./utils/use-cases.js";
 import { deleteTask, updateTask, patchTask } from "./utils/api-routes.js";
 
@@ -179,7 +178,7 @@ const updateCategoryCount = (categoryId) => {
 
 const addCategoryToUI = (category) => {
   if (!category?.id || !category?.name) {
-    console.error("Invalid category data:", category);
+
     return;
   }
 
@@ -236,7 +235,7 @@ const addCategoryToUI = (category) => {
 
 const addTaskToUI = (task) => {
   if (!task?.id || !task?.category_id) {
-    console.error("Invalid task data:", task);
+
     return;
   }
 
@@ -244,13 +243,13 @@ const addTaskToUI = (task) => {
 
   const panel = document.getElementById(`panel-${task.category_id}`);
   if (!panel) {
-    console.warn(`Panel not found for category: ${task.category_id}`);
+
     return;
   }
 
   const tasksList = panel.querySelector("#tasksList");
   if (!tasksList) {
-    console.error("Tasks list not found in panel");
+
     return;
   }
 
@@ -787,7 +786,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await init();
     setupEventListeners();
     await loadData();
-    console.log("Task manager initialized successfully");
+
   } catch (error) {
     console.error("Initialization failed:", error);
     showToast("Application failed to start", "error");

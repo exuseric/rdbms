@@ -6,6 +6,7 @@ export default class Table {
   #nextRowId;
   #primaryKey;
   #uniqueColumns;
+  #notNullColumns;
 
   constructor({ name, columns, constraints }) {
     this.#name = name;
@@ -14,23 +15,90 @@ export default class Table {
     this.#nextRowId = 1;
     this.#primaryKey = null;
     this.#uniqueColumns = new Set();
-  }
+    this.#notNullColumns = new Set();
 
-  // Processes the provided table constraints
-  setConstraints() {}
+    // Process column-level constraints
+    for (const col of this.#columns) {
+      if (col.isPrimary) {
+        this.#primaryKey = col.name;
+        this.#uniqueColumns.add(col.name);
+        this.#notNullColumns.add(col.name);
+      }
+      if (col.isUnique) {
+        this.#uniqueColumns.add(col.name);
+      }
+      if (col.notNull) {
+        this.#notNullColumns.add(col.name);
+      }
+    }
+
+    // Process table-level constraints
+    if (constraints) {
+      for (const constraint of constraints) {
+        if (constraint.type === "PRIMARY KEY") {
+          if (this.#primaryKey) {
+            throw new Error(`Table '${name}' can only have one PRIMARY KEY.`);
+          }
+          this.#primaryKey = constraint.columns[0];
+          this.#uniqueColumns.add(constraint.columns[0]);
+          this.#notNullColumns.add(constraint.columns[0]);
+        } else if (constraint.type === "UNIQUE") {
+          this.#uniqueColumns.add(constraint.columns[0]);
+        }
+      }
+    }
+  }
 
   // Inserts a new row into the table.
   insert({ columns, values }) {
     // If columns not specified, use all columns in order
     const columnNames = columns || this.#columns.map((col) => col.name);
 
-    const row = {};
+    const newRow = {};
+    for (const colDef of this.#columns) {
+      newRow[colDef.name] = undefined; // Initialize all columns to undefined
+    }
+
     columnNames.forEach((col, index) => {
-      row[col] = values[index];
+      newRow[col] = values[index];
     });
-    this.#rows.push(row);
-    return row;
+
+    // Assign an ID if primary key is an auto-incrementing ID and not provided
+    if (this.#primaryKey && this.#columns.find(c => c.name === this.#primaryKey && c.type === "INT") && newRow[this.#primaryKey] === undefined) {
+      newRow[this.#primaryKey] = this.#nextRowId++;
+    }
+
+    this.#checkConstraints(newRow); // Validate against constraints
+
+    this.#rows.push(newRow);
+    return newRow;
   }
+
+  #checkConstraints(newRow) {
+    // Check for NOT NULL constraints
+    for (const colName of this.#notNullColumns) {
+      if (newRow[colName] === undefined || newRow[colName] === null) {
+        throw new Error(`NOT NULL constraint failed for column '${colName}'.`);
+      }
+    }
+
+    // Check for PRIMARY KEY constraint
+    if (this.#primaryKey) {
+      const pkValue = newRow[this.#primaryKey];
+      if (this.#rows.some(row => row[this.#primaryKey] === pkValue)) {
+        throw new Error(`PRIMARY KEY constraint failed: Duplicate entry for '${this.#primaryKey}' = '${pkValue}'.`);
+      }
+    }
+
+    // Check for UNIQUE constraints
+    for (const uniqueCol of this.#uniqueColumns) {
+      const uniqueValue = newRow[uniqueCol];
+      if (uniqueValue !== undefined && uniqueValue !== null && this.#rows.some(row => row[uniqueCol] === uniqueValue)) {
+        throw new Error(`UNIQUE constraint failed: Duplicate entry for '${uniqueCol}' = '${uniqueValue}'.`);
+      }
+    }
+  }
+
 
   // Selects rows from the table
   // Selects rows from the table

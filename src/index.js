@@ -151,19 +151,7 @@ app.get("/api/tasks/:id", (req, res) => {
   }
 });
 
-app.get("/api/tasks/test/complex-query", (req, res) => {
-  try {
-    const query = "SELECT * FROM tasks WHERE done = true AND (category_id = 1 OR category_id = 2)";
-    const result = db.query(query);
-    res.json({
-      message: "Test route for complex WHERE clause",
-      query: query,
-      result: result || [],
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+
 
 // GET tasks by category
 app.get("/api/categories/:id/tasks", (req, res) => {
@@ -333,20 +321,7 @@ app.delete("/api/tasks/:id", (req, res) => {
   }
 });
 
-app.get("/api/test/join", (req, res) => {
-  try {
-    const query =
-      "SELECT tasks.id, tasks.title, categories.name FROM tasks JOIN categories ON tasks.category_id = categories.id";
-    const result = db.query(query);
-    res.json({
-      message: "Test route for JOIN",
-      query: query,
-      result: result || [],
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+
 
 app.listen(port, () => {
   console.log(`Task Manager Running on http://localhost:${port}`);

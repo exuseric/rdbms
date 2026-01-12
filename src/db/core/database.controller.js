@@ -76,7 +76,6 @@ export default class Database {
    * ```
    */
   insert({ name, columns, values }) {
-    // TODO: Fix adding rows with duplicate ids
     console.log(`Inserting into table '${name}'`);
 
     const table = this.#tables.get(name);
