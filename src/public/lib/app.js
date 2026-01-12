@@ -12,6 +12,84 @@ const populateCategoriesFilter = (categories) => {
 
     chooseCategory.appendChild(option);
   }
+
+  populateCategoryTabs(categories);
+};
+
+const populateCategoryTabs = (categories) => {
+  categories.forEach((category, index) => {
+    // --- TAB ---
+    const tabClone = tabTemplate.content.cloneNode(true);
+    const tab = tabClone.querySelector('[role="tab"]');
+
+    tab.id = `tab-${category.id}`;
+    tab.textContent = category.name;
+    tab.setAttribute("aria-controls", `panel-${category.id}`);
+
+    if (index === 0) {
+      tab.setAttribute("aria-selected", "true");
+      tab.tabIndex = 0;
+    }
+
+    tabsContainer.appendChild(tab);
+
+    // --- PANEL ---
+    const panelClone = panelTemplate.content.cloneNode(true);
+    const panel = panelClone.querySelector('[role="tabpanel"]');
+
+    panel.id = `panel-${category.id}`;
+    panel.setAttribute("aria-labelledby", tab.id);
+
+    if (index === 0) {
+      panel.hidden = false;
+    }
+
+    panelsContainer.appendChild(panel);
+  });
+};
+
+const populateTasksByCategory = (tasks) => {
+  if (!tasks || tasks.length === 0) {
+    emptyState.setAttribute("data-visible", "true");
+    return;
+  }
+
+  emptyState.setAttribute("data-visible", "false");
+
+  tasks.forEach((task) => {
+    const panel = document.getElementById(`panel-${task.category_id}`);
+    // console.log(panel);
+    if (!panel) return;
+
+    const tasksList = panel.querySelector("#tasksList");
+    const listItem = document.createElement("li");
+
+    const clone = taskTemplate.content.cloneNode(true);
+    const form = clone.querySelector("form");
+
+    form.id = task.id;
+
+    const checkbox = clone.querySelector(".task-check");
+    checkbox.id = task.id;
+    checkbox.checked = task.done;
+
+    const label = clone.querySelector(".task-label");
+    label.setAttribute("for", task.id);
+    label.textContent = task.name;
+
+    clone.querySelector(".task-desc").textContent = task.description;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(e.currentTarget);
+
+      console.log([...formData.entries()]);
+    });
+
+    listItem.appendChild(clone);
+    tasksList.appendChild(listItem);
+  });
 };
 
 const populateInitialTasks = (tasks) => {
@@ -53,12 +131,64 @@ const populateInitialTasks = (tasks) => {
   }
 };
 
+const tabs = () => document.querySelectorAll('[role="tab"]');
+const panels = () => document.querySelectorAll('[role="tabpanel"]');
+
+const activateTab = (tab) => {
+  tabs().forEach((t) => {
+    t.setAttribute("aria-selected", "false");
+    t.tabIndex = -1;
+  });
+
+  panels().forEach((p) => (p.hidden = true));
+
+  tab.setAttribute("aria-selected", "true");
+  tab.tabIndex = 0;
+
+  const panel = document.getElementById(tab.getAttribute("aria-controls"));
+  panel.hidden = false;
+
+  tab.focus();
+};
+
 document.addEventListener("DOMContentLoaded", async () => {
   const data = await load();
   if (!data) return;
 
   populateCategoriesFilter(data.categories);
-  populateInitialTasks(data.tasks);
+  populateTasksByCategory(data.tasks);
 
-  console.log(data);
+  createTaskForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    console.log([...formData.entries()]);
+  });
+
+  createCategoryForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    console.log([...formData.entries()]);
+  });
+
+  tabsContainer.addEventListener("click", (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (tab) activateTab(tab);
+  });
+
+  tabsContainer.addEventListener("keydown", (e) => {
+    const tabList = Array.from(tabs());
+    const index = tabList.indexOf(document.activeElement);
+
+    if (e.key === "ArrowRight") {
+      activateTab(tabList[(index + 1) % tabList.length]);
+    }
+
+    if (e.key === "ArrowLeft") {
+      activateTab(tabList[(index - 1 + tabList.length) % tabList.length]);
+    }
+  });
 });

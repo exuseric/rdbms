@@ -9,7 +9,7 @@
     </head>
     <body>
         <main id="container">
-            <form id="addTaskForm">
+            <form id="createTaskForm">
                 <div class="form-group">
                     <label for="createTask"> Create a Task </label>
                     <input type="text" id="createTask" name="createTask" placeholder="Task Name" required />
@@ -28,7 +28,7 @@
                     <p>No tasks yet. Create your first task!</p>
                 </div>
                 <template id="taskTemplate">
-                    <form class="task-form">
+                    <form class="task-form" id="updateTaskForm">
                         <div>
                             <input type="checkbox" class="task-check" />
                             <label class="task-label"></label>
@@ -37,7 +37,35 @@
                         <button type="submit">Delete</button>
                     </form>
                 </template>
-                <ul class="tasks-list" id="tasksList"></ul>
+                <template id="tabTemplate">
+                    <button role="tab" aria-selected="false" tabindex="-1"></button>
+                </template>
+                <template id="panelTemplate">
+                    <section role="tabpanel" tabindex="0" hidden>
+                        <ul class="tasks-list" id="tasksList"></ul>
+                    </section>
+                </template>
+
+                <div class="tasks-list">
+                    <div class="top-wrapper">
+                        <div class="tabs" id="tabsContainer" role="tablist" aria-label="Task categories"></div>
+                        <form class="category-form" id="createCategoryForm">
+                            <div class="form-group">
+                                <label for="createCategory">
+                                    <input
+                                        type="text"
+                                        id="createCategory"
+                                        name="createCategory"
+                                        placeholder="Category Name"
+                                        required
+                                    />
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-panels" id="panelsContainer"></div>
+                </div>
+                <!--<ul class="tasks-list" id="tasksList"></ul>-->
             </div>
         </main>
     </body>

@@ -12,6 +12,8 @@ import {
 const load = async () => {
   const init = await initDB();
 
+  console.log(init);
+
   if (init) {
     const [categories, tasks] = await Promise.all([getAllCategories(), getAllTasks()]);
     return { categories, tasks };
