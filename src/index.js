@@ -14,7 +14,7 @@ app.get("/api/", (req, res) => {
 
 app.get("/api/init", async (req, res) => {
   try {
-    const { success } = await initializeDatabase();
+    const { success } = await initializeDatabase(db);
     if (success) {
       res.json({ success, message: "Database initialised." });
     } else {

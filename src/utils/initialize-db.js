@@ -1,6 +1,4 @@
-import db from "../db/core/db.js";
-
-export default async function initializeDatabase() {
+export default async function initializeDatabase(db) {
   try {
     // Create tables
     await db.query(`
