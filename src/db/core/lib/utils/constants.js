@@ -1,3 +1,12 @@
+/**
+ * @file Defines SQL keywords used by the lexer and parser.
+ * @module constants
+ */
+
+/**
+ * An array of recognized SQL keywords.
+ * @type {string[]}
+ */
 export const KEYWORDS = [
   "SELECT",
   "FROM",

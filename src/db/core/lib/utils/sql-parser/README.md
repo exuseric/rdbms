@@ -59,9 +59,8 @@ The `parse()` method returns an AST object whose structure depends on the SQL co
 ```sql
 CREATE TABLE users (
   id INT PRIMARY KEY,
-  name VARCHAR NOT NULL,
-  email VARCHAR UNIQUE,
-  CONSTRAINT pk_users PRIMARY KEY (id)
+  name TEXT NOT NULL,
+  email TEXT UNIQUE
 );
 ```
 **AST:**
@@ -71,11 +70,33 @@ CREATE TABLE users (
   "table": "users",
   "columns": [
     { "name": "id", "type": "INT", "isPrimary": true, "isUnique": true, "notNull": true },
-    { "name": "name", "type": "VARCHAR", "isPrimary": false, "isUnique": false, "notNull": true },
-    { "name": "email", "type": "VARCHAR", "isPrimary": false, "isUnique": true, "notNull": false }
+    { "name": "name", "type": "TEXT", "isPrimary": false, "isUnique": false, "notNull": true },
+    { "name": "email", "type": "TEXT", "isPrimary": false, "isUnique": true, "notNull": false }
+  ],
+  "constraints": []
+}
+```
+If table-level constraints are used:
+```sql
+CREATE TABLE users (
+  id INT,
+  name TEXT,
+  CONSTRAINT pk_users PRIMARY KEY (id),
+  CONSTRAINT uq_email UNIQUE (email)
+);
+```
+**AST:**
+```json
+{
+  "type": "CREATE",
+  "table": "users",
+  "columns": [
+    { "name": "id", "type": "INT" },
+    { "name": "name", "type": "TEXT" }
   ],
   "constraints": [
-    { "type": "PRIMARY KEY", "columns": ["id"] }
+    { "type": "PRIMARY KEY", "columns": ["id"] },
+    { "type": "UNIQUE", "columns": ["email"] }
   ]
 }
 ```
@@ -96,7 +117,7 @@ INSERT INTO users (name, email) VALUES ('John Doe', 'john@example.com');
 
 #### `SELECT`
 ```sql
-SELECT id, name AS username FROM users JOIN profiles ON users.id = profiles.user_id WHERE age > 25 AND status = 'active';
+SELECT id, name AS username FROM users JOIN profiles ON users.id = profiles.user_id WHERE (age > 25 AND status = 'active') OR city = 'New York';
 ```
 **AST:**
 ```json
@@ -115,9 +136,13 @@ SELECT id, name AS username FROM users JOIN profiles ON users.id = profiles.user
     }
   ],
   "where": {
-    "type": "AND",
-    "left": { "column": "age", "operator": ">", "value": 25 },
-    "right": { "column": "status", "operator": "=", "value": "active" }
+    "type": "OR",
+    "left": {
+      "type": "AND",
+      "left": { "column": "age", "operator": ">", "value": 25 },
+      "right": { "column": "status", "operator": "=", "value": "active" }
+    },
+    "right": { "column": "city", "operator": "=", "value": "New York" }
   }
 }
 ```
@@ -222,7 +247,7 @@ throw new Error(`Unrecognized character: ${char}`);
 3.  **Basic String Escaping**: Only handles the `''` escape sequence for single quotes.
 
 ### Parser
-1.  **Simple `WHERE` Clauses**: Supports `AND`/`OR` chains but does not handle parenthesis for grouping conditions.
+1.  **Complex `WHERE` Clauses**: The parser now supports complex `WHERE` clauses, including multiple predicates linked by `AND` and `OR`, with full support for parentheses to group conditions.
 2.  **No Subqueries**: Subqueries are not supported in any part of the statement (e.g., in `SELECT`, `FROM`, or `WHERE` clauses).
 3.  **Limited `JOIN` Support**: Only `INNER JOIN` is implemented. `LEFT JOIN`, `RIGHT JOIN`, etc., are not supported.
 4.  **No `GROUP BY` / `ORDER BY` / `LIMIT`**: Does not support these common `SELECT` statement clauses.

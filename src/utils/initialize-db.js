@@ -1,22 +1,34 @@
+/**
+ * @typedef {import('./db/core/db.js').default} Database
+ */
+
+/**
+ * Initializes the database with predefined table schemas and sample data.
+ * This function creates 'categories' and 'tasks' tables and populates them
+ * with example entries to provide a starting state for the application.
+ *
+ * @param {Database} db - The database instance to initialize.
+ * @returns {Promise<{success: boolean, error?: string}>} An object indicating success status and an optional error message.
+ */
 export default async function initializeDatabase(db) {
   try {
     // Create tables
     await db.query(`
       CREATE TABLE categories (
         id INT PRIMARY KEY,
-        name TEXT UNIQUE,
-        color TEXT
+        name TEXT UNIQUE NOT NULL,
+        color TEXT NOT NULL
       )
     `);
 
     await db.query(`
       CREATE TABLE tasks (
         id INT PRIMARY KEY,
-        title TEXT,
+        title TEXT NOT NULL,
         description TEXT,
-        done BOOLEAN,
-        category_id INT,
-        created_at TEXT
+        done BOOLEAN NOT NULL,
+        category_id INT NOT NULL,
+        created_at TEXT NOT NULL
       )
     `);
 
@@ -26,6 +38,9 @@ export default async function initializeDatabase(db) {
     await db.query(`INSERT INTO categories VALUES (3, 'Shopping', '#f59e0b')`);
 
     // Sample tasks for each category
+    /**
+     * @type {Object<string, Array<{title: string, description: string}>>}
+     */
     const taskTemplates = {
       1: [
         // Work tasks
@@ -64,15 +79,18 @@ export default async function initializeDatabase(db) {
         { title: "Pet food and supplies", description: "Stock up on pet food and treats" },
         { title: "Replace light bulbs", description: "Buy LED bulbs for living room and bedroom" },
         { title: "Weekend ingredients", description: "Get ingredients for weekend dinner party" },
-        { title: "Pharmacy pickup", description: "Pick up prescription medication" },
+        { title: "Pharmacy pickup", "description": "Pick up prescription medication" },
       ],
     };
 
     // Insert tasks for each category
+    /** @type {number} */
     let taskId = 1;
     for (const [categoryId, tasks] of Object.entries(taskTemplates)) {
       for (const task of tasks) {
+        /** @type {boolean} */
         const done = Math.random() > 0.5; // Random done status
+        /** @type {string} */
         const createdAt = new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(); // Random date within last 30 days
 
         await db.query(`
@@ -90,10 +108,9 @@ export default async function initializeDatabase(db) {
       }
     }
 
-    console.log("Database initialized with 3 categories and 30 tasks");
     return { success: true };
   } catch (error) {
-    console.error("Database initialization error:", error.message);
-    return { success: false, error: error.message };
+    console.error("Database initialization error:", /** @type {Error} */ (error).message);
+    return { success: false, error: /** @type {Error} */ (error).message };
   }
 }

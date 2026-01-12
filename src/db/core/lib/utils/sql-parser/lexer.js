@@ -1,3 +1,9 @@
+/**
+ * @typedef {object} Token
+ * @property {string} type - The type of the token (e.g., "KEYWORD", "IDENTIFIER", "STRING", "NUMBER").
+ * @property {string} value - The raw value of the token.
+ */
+
 import { KEYWORDS } from "../constants.js";
 
 /**
@@ -7,17 +13,20 @@ import { KEYWORDS } from "../constants.js";
 export default class Lexer {
   /**
    * Tokenizes an SQL query string into an array of token objects.
-   * Each token has a `type` (e.g., 'KEYWORD', 'IDENTIFIER', 'OPERATOR')
+   * Each token has a `type` (e.g., 'KEYWORD', 'IDENTIFIER', 'OPERATOR', 'PUNCTUATION')
    * and a `value`.
-   * @param {string} sql The SQL query string to tokenize.
-   * @returns {Array<object>} An array of token objects.
-   * @throws {Error} If an unrecognized character is encountered.
+   * @param {string} sql - The SQL query string to tokenize.
+   * @returns {Array<Token>} An array of token objects.
+   * @throws {Error} If an unrecognized character is encountered in the SQL string.
    */
   tokenize(sql) {
+    /** @type {Array<Token>} */
     const tokens = [];
+    /** @type {number} */
     let i = 0;
 
     while (i < sql.length) {
+      /** @type {string} */
       const char = sql[i];
 
       // Skip whitespace
@@ -35,7 +44,9 @@ export default class Lexer {
 
       // Operators (1-2 chars)
       if (/[=<>!*]/.test(char)) {
+        /** @type {string} */
         const next = sql[i + 1];
+        /** @type {string} */
         const op = next === "=" && char !== "*" ? char + next : char;
         tokens.push({ type: "OPERATOR", value: op });
         i += op.length;
@@ -44,6 +55,7 @@ export default class Lexer {
 
       // String literals
       if (char === "'") {
+        /** @type {string} */
         let value = "";
         i++; // Skip opening quote
         while (i < sql.length && sql[i] !== "'") {
@@ -63,6 +75,7 @@ export default class Lexer {
 
       // Numbers
       if (/\d/.test(char)) {
+        /** @type {string} */
         let value = "";
         while (i < sql.length && /\d/.test(sql[i])) {
           value += sql[i];
@@ -74,6 +87,7 @@ export default class Lexer {
 
       // Quoted identifiers
       if (char === "`" || char === '"') {
+        /** @type {string} */
         let value = "";
         i++; // Skip opening quote
         while (i < sql.length && sql[i] !== char) {
@@ -87,12 +101,14 @@ export default class Lexer {
 
       // Keywords, booleans, and identifiers
       if (/[a-zA-Z_]/.test(char)) {
+        /** @type {string} */
         let value = "";
         while (i < sql.length && /[a-zA-Z0-9_.]/.test(sql[i])) {
           value += sql[i];
           i++;
         }
 
+        /** @type {string} */
         const upper = value.toUpperCase();
 
         if (KEYWORDS.includes(upper)) {
@@ -108,7 +124,6 @@ export default class Lexer {
       throw new Error(`Unrecognized character: ${char}`);
     }
 
-    console.log("Tokens: ", tokens);
     return tokens;
   }
 }
