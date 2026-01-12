@@ -1,4 +1,5 @@
 import {
+  createCategory,
   createTask,
   deleteTask,
   getAllCategories,
@@ -8,16 +9,20 @@ import {
   patchTask,
 } from "./api-routes.js";
 
+let isInitialized = false;
+
+const init = async () => {
+  if (isInitialized) return;
+  const success = await initDB();
+  if (success) {
+    isInitialized = true;
+  }
+};
+
 // Example 1: Load dashboard data
 const load = async () => {
-  const init = await initDB();
-
-  console.log(init);
-
-  if (init) {
-    const [categories, tasks] = await Promise.all([getAllCategories(), getAllTasks()]);
-    return { categories, tasks };
-  }
+  const [categories, tasks] = await Promise.all([getAllCategories(), getAllTasks()]);
+  return { categories, tasks };
 };
 
 // Example 2: Toggle task completion
@@ -34,11 +39,15 @@ const getIncompleteTasks = async (categoryId) => {
 };
 
 // Example 4: Create task and immediately mark as done
-const createAndCompleteTask = async (taskData) => {
-  const task = await createTask(taskData);
-  if (task) {
-    return await patchTask(task.id, { done: true });
-  }
+const createNewTask = async ({ title, description, category_id }) => {
+  const data = {
+    id: Math.floor(Math.random() * 10000),
+    title,
+    description,
+    done: false,
+    category_id,
+  };
+  return await createTask(data);
 };
 
 // Example 5: Move all tasks from one category to another
@@ -96,12 +105,25 @@ const getTaskStatistics = async () => {
   return stats;
 };
 
+// Example 8: create a new Category
+const createNewCategory = async (name) => {
+  const data = {
+    id: Math.floor(Math.random() * 10000),
+    name,
+    color: "#4ca",
+  };
+
+  return await createCategory(data);
+};
+
 export {
-  createAndCompleteTask,
+  createNewTask,
   deleteCompletedTasks,
   getIncompleteTasks,
   getTaskStatistics,
+  init,
   load,
   moveTasksToCategory,
   toggleTaskDone,
+  createNewCategory,
 };

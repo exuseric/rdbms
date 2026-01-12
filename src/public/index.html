@@ -3,70 +3,269 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>DB Portal</title>
+        <title>Task Manager Portal</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
         <link rel="stylesheet" href="./lib/app.css" />
         <script src="./lib/app.js" type="module"></script>
     </head>
     <body>
         <main id="container">
-            <form id="createTaskForm">
-                <div class="form-group">
-                    <label for="createTask"> Create a Task </label>
-                    <input type="text" id="createTask" name="createTask" placeholder="Task Name" required />
+            <header class="app-header">
+                <h1>Task Manager</h1>
+                <div class="stats-container" id="statsContainer">
+                    <div class="stat-item">
+                        <span class="stat-label">Total:</span>
+                        <span class="stat-value" id="statTotal">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Completed:</span>
+                        <span class="stat-value" id="statCompleted">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Pending:</span>
+                        <span class="stat-value" id="statPending">0</span>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="chooseCategory">Category</label>
-                    <select name="chooseCategory" id="chooseCategory"></select>
+            </header>
+
+            <!-- Task Creation Section -->
+            <section class="create-task-section">
+                <h2>Create New Task</h2>
+                <form id="createTaskForm" class="task-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="createTask">Task Name *</label>
+                            <input
+                                type="text"
+                                id="createTask"
+                                name="taskName"
+                                placeholder="Enter task name"
+                                required
+                                maxlength="200"
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label for="chooseCategory">Category *</label>
+                            <select name="taskCategory" id="chooseCategory" required>
+                                <option value="">Select a category</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description (optional)</label>
+                        <textarea
+                            id="taskDescription"
+                            name="taskDescription"
+                            placeholder="Add task details..."
+                            rows="3"
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+                    <div class="form-action">
+                        <button type="submit" class="btn btn-primary">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Create Task
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Tasks Display Section -->
+            <div class="tasks-list-wrapper">
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" data-visible="true">
+                    <svg
+                        class="empty-icon"
+                        width="64"
+                        height="64"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1"
+                    >
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                    </svg>
+                    <h3>No tasks yet</h3>
+                    <p>Create your first task to get started!</p>
                 </div>
 
-                <div class="form-action">
-                    <button type="submit">Create Task</button>
-                </div>
-            </form>
-            <div class="tasks-container" id="tasksContainer">
-                <div class="empty-state" id="emptyState" data-visible="true">
-                    <p>No tasks yet. Create your first task!</p>
-                </div>
+                <!-- Task Template -->
                 <template id="taskTemplate">
-                    <form class="task-form" id="updateTaskForm">
-                        <div>
+                    <div class="task-item">
+                        <div class="task-content">
                             <input type="checkbox" class="task-check" />
-                            <label class="task-label"></label>
-                            <p class="task-desc"></p>
+                            <div class="task-info">
+                                <label class="task-label"></label>
+                                <p class="task-desc"></p>
+                            </div>
                         </div>
-                        <button type="submit">Delete</button>
-                    </form>
+                        <div class="task-actions">
+                            <button
+                                type="button"
+                                class="btn-icon-only task-edit"
+                                aria-label="Edit task"
+                                title="Edit task"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-icon-only task-delete"
+                                aria-label="Delete task"
+                                title="Delete task"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path
+                                        d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"
+                                    ></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
                 </template>
+
+                <!-- Tab Template -->
                 <template id="tabTemplate">
-                    <button role="tab" aria-selected="false" tabindex="-1"></button>
+                    <button role="tab" aria-selected="false" tabindex="-1" class="tab-button">
+                        <span class="tab-name"></span>
+                        <span class="tab-count">0</span>
+                    </button>
                 </template>
+
+                <!-- Panel Template -->
                 <template id="panelTemplate">
-                    <section role="tabpanel" tabindex="0" hidden>
+                    <section role="tabpanel" tabindex="0" hidden class="tab-panel">
+                        <div class="panel-header">
+                            <div class="panel-actions">
+                                <button type="button" class="btn-text filter-incomplete" data-filter="incomplete">
+                                    Show Incomplete Only
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn-text filter-all"
+                                    data-filter="all"
+                                    style="display: none"
+                                >
+                                    Show All
+                                </button>
+                            </div>
+                        </div>
                         <ul class="tasks-list" id="tasksList"></ul>
                     </section>
                 </template>
 
-                <div class="tasks-list">
-                    <div class="top-wrapper">
-                        <div class="tabs" id="tabsContainer" role="tablist" aria-label="Task categories"></div>
-                        <form class="category-form" id="createCategoryForm">
-                            <div class="form-group">
-                                <label for="createCategory">
-                                    <input
-                                        type="text"
-                                        id="createCategory"
-                                        name="createCategory"
-                                        placeholder="Category Name"
-                                        required
-                                    />
-                                </label>
-                            </div>
-                        </form>
+                <!-- Category Tabs and Tasks -->
+
+                <div class="top-wrapper">
+                    <div class="tabs-header">
+                        <h2>Categories</h2>
+                        <button type="button" class="btn-text" id="toggleCategoryForm">+ New Category</button>
                     </div>
-                    <div class="tab-panels" id="panelsContainer"></div>
+
+                    <!-- Category Creation Form (initially hidden) -->
+                    <form class="category-form" id="createCategoryForm" style="display: none">
+                        <div class="form-group-inline">
+                            <input
+                                type="text"
+                                id="createCategory"
+                                name="categoryName"
+                                placeholder="Category name"
+                                required
+                                maxlength="50"
+                            />
+                            <button type="submit" class="btn btn-sm btn-primary">Add</button>
+                            <button type="button" class="btn btn-sm btn-secondary" id="cancelCategoryForm">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="tabs" id="tabsContainer" role="tablist" aria-label="Task categories"></div>
                 </div>
-                <!--<ul class="tasks-list" id="tasksList"></ul>-->
+
+                <div class="tab-panels" id="panelsContainer"></div>
+                <!-- Bulk Actions -->
+                <div class="bulk-actions">
+                    <button type="button" class="btn btn-secondary" id="clearCompletedBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                        </svg>
+                        Clear Completed Tasks
+                    </button>
+                </div>
             </div>
         </main>
+
+        <!-- Edit Task Modal -->
+        <div class="modal" id="editTaskModal" style="display: none">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Edit Task</h3>
+                    <button type="button" class="btn-close" id="closeEditModal" aria-label="Close">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <form id="editTaskForm">
+                    <input type="hidden" id="editTaskId" name="taskId" />
+                    <div class="form-group">
+                        <label for="editTaskName">Task Name *</label>
+                        <input type="text" id="editTaskName" name="taskName" required maxlength="200" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskDescription">Description</label>
+                        <textarea id="editTaskDescription" name="taskDescription" rows="4" maxlength="500"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskCategory">Category *</label>
+                        <select id="editTaskCategory" name="taskCategory" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="editTaskDone" name="taskDone" />
+                            <span>Mark as completed</span>
+                        </label>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelEditModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notification Container -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none">
+            <div class="spinner"></div>
+        </div>
     </body>
 </html>
